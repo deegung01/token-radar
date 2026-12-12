@@ -279,7 +279,8 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
     const modelled = impliedValue(p, snapshot.as_of, model, watched);
     return { p, watched, ...modelled };
   });
-  scored.sort((a, b) => b.score - a.score || b.implied - a.implied || a.p.slug.localeCompare(b.p.slug));
+  // The gate ranks by implied value: ranks ascend only while implied_value_usd does not rise.
+  scored.sort((a, b) => b.implied - a.implied || b.score - a.score || a.p.slug.localeCompare(b.p.slug));
   return scored.slice(0, MAX_BOARD_ROWS).map((s, i) => ({
     rank: i + 1, slug: s.p.slug, name: s.p.name, category: s.p.category, chains: s.p.chains,
     tvl_usd: s.p.tvl_usd, change_7d: s.p.change_7d, mcap_usd: s.p.mcap_usd, listed_at: s.p.listed_at,
@@ -328,7 +329,7 @@ export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null
   for (let i = 0; i < board.length; i++) {
     const row = board[i]!;
     if (row.rank !== i + 1) return `row ${i} has rank ${row.rank}`;
-    if (i > 0 && row.opportunity_score > board[i - 1]!.opportunity_score) return `row ${i + 1} outranks row ${i} on opportunity score`;
+    if (i > 0 && row.implied_value_usd > board[i - 1]!.implied_value_usd) return `row ${i + 1} outranks row ${i} on implied value`;
     if (!Number.isSafeInteger(row.implied_value_usd) || row.implied_value_usd <= 0) return `${row.slug} has invalid implied value`;
     if (!Number.isSafeInteger(row.opportunity_score) || row.opportunity_score <= 0) return `${row.slug} has invalid opportunity score`;
     if (row.farm_steps.length < 3 || row.farm_steps.length > 12) return `${row.slug} has ${row.farm_steps.length} farm steps`;
