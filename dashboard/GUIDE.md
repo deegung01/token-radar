@@ -40,9 +40,9 @@ is concrete rather than a slogan.
 
 `sortRows` is the header sort (default is implied value, descending); `applyFilters` handles the search
 box, category select, chain select and watchlist toggle; `liveTable` browses the 30 set-aside
-token-bearing protocols; `detailPanel` opens the per-protocol view; `exportCsv` downloads the current
-view. The three screenshots are the board, the detail view for rank #1 and the board filtered to the
-watchlist.
+token-bearing protocols; `detailPanel` opens the per-protocol view; `compareView` lines two picked
+protocols up side by side; `exportCsv` downloads the current view. The screenshots are the board, the
+detail view for rank #1 with its farm plan, the board filtered to the watchlist, and the model sandbox.
 
 ## 5. The page
 

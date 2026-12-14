@@ -5,7 +5,7 @@
   var root = document.getElementById('board');
   if (!DATA || !root) return;
 
-  var state = { query: '', category: 'all', chain: 'all', watchlist: false, mode: 'pre', sort: 'implied_value_usd', direction: -1, selected: null, sandbox: false, capture: 12, growthWeight: DATA.model.growth_weight, effortWeight: 1 };
+  var state = { query: '', category: 'all', chain: 'all', watchlist: false, mode: 'pre', sort: 'implied_value_usd', direction: -1, selected: null, sandbox: false, comparing: false, compare: [], capture: 12, growthWeight: DATA.model.growth_weight, effortWeight: 1 };
   var money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
   function fmtUsd(value) {
@@ -78,8 +78,10 @@
   function rowHtml(row, maxScore) {
     var growthClass = row.change_7d === null ? 'na' : row.change_7d >= 0 ? 'up' : 'down';
     var bar = Math.max(4, Math.round((row.opportunity_score / maxScore) * 100));
-    return '<tr tabindex="0" data-open="' + esc(row.slug) + '">' +
-      '<td class="rank">' + row.rank + '</td>' +
+    var picked = state.compare.indexOf(row.slug) !== -1;
+    var action = state.comparing ? ' data-pick="' + esc(row.slug) + '"' : ' data-open="' + esc(row.slug) + '"';
+    return '<tr tabindex="0"' + action + (picked ? ' class="is-picked"' : '') + '>' +
+      '<td class="rank">' + (picked ? '<span class="pick-dot" aria-hidden="true"></span>' : '') + row.rank + '</td>' +
       '<td><div class="proto-name">' + esc(row.name) + '<span class="pill ' + (row.watchlist ? 'watch' : 'early') + '">' + (row.watchlist ? 'Watchlist' : 'Early') + '</span></div>' +
       '<div class="proto-meta">' + esc(row.category || 'Other') + ' · ' + esc((row.chains || []).slice(0, 2).join(', ') || 'No chain listed') + '</div></td>' +
       '<td class="num implied">' + fmtUsd(row.implied_value_usd) + '</td>' +
@@ -207,6 +209,29 @@
       '<label>Effort exponent <b data-out="effortWeight">' + state.effortWeight.toFixed(2) + '</b><input type="range" min="0.5" max="1.5" step="0.1" value="' + state.effortWeight + '" data-ctl="effortWeight"></label></div>' +
       '<div class="table-wrap"><table><thead><tr><th>#</th><th>Protocol</th><th class="ta-r">Implied value</th><th class="ta-r">Farm score</th></tr></thead><tbody id="sandbox-rows">' + sandboxBody() + '</tbody></table></div></section>';
   }
+  function compareView(a, b) {
+    function side(row) {
+      var m = row.model;
+      var metrics = [
+        ['Implied value', fmtUsd(row.implied_value_usd)],
+        ['TVL', fmtUsd(row.tvl_usd)],
+        ['7d TVL', fmtPct(row.change_7d)],
+        ['Listed age', fmtAge(row.age_days)],
+        ['Farm effort', m.farm_effort + ' / 5'],
+        ['Farm score', row.opportunity_score]
+      ];
+      return '<div class="cmp-col"><p class="overline">Rank #' + row.rank + ' · ' + (row.watchlist ? 'watchlist qualified' : 'early discovery') + '</p>' +
+        '<h3>' + esc(row.name) + '</h3><p class="proto-meta">' + esc(row.category || 'Other') + ' · ' + esc((row.chains || []).join(', ') || 'No chain listed') + '</p>' +
+        '<div class="cmp-metrics">' + metrics.map(function (x) {
+          return '<div class="cmp-metric"><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>';
+        }).join('') + '</div>' +
+        '<p class="cmp-thesis">' + esc(row.thesis) + '</p>' +
+        '<h4>First farm steps</h4><ol class="cmp-steps">' + row.farm_steps.slice(0, 3).map(function (step) { return '<li>' + esc(step) + '</li>'; }).join('') + '</ol></div>';
+    }
+    return '<section class="panel compare"><div class="panel-head"><div><h2>Compare</h2><p>Two protocols, one model, side by side.</p></div>' +
+      '<button class="ghost" type="button" data-compare-close="true">Close</button></div><div class="cmp-cols">' + side(a) + side(b) + '</div></section>';
+  }
+
   function renderBoard() {
     var live = state.mode === 'live';
     var rows = sortRows(applyFilters());
@@ -215,6 +240,10 @@
     var categories = Array.from(new Set(DATA.rows.map(function (r) { return r.category || 'Other'; }))).sort();
     var chains = Array.from(new Set(DATA.rows.reduce(function (all, r) { return all.concat(r.chains); }, []))).sort();
     var selected = DATA.rows.find(function (r) { return r.slug === state.selected; });
+    var cmpA = DATA.rows.find(function (r) { return r.slug === state.compare[0]; });
+    var cmpB = DATA.rows.find(function (r) { return r.slug === state.compare[1]; });
+    var comparing = state.comparing && !live;
+    var showCompare = comparing && cmpA && cmpB;
     var content = rows.length ? rows.map(function (r) { return rowHtml(r, maxScore); }).join('') :
       '<tr><td colspan="6"><div class="empty"><strong>No protocol matches this view.</strong><p>Clear the filters to return to the full board.</p><button type="button" data-clear="true">Clear filters</button></div></td></tr>';
     var preTable = '<div class="table-wrap"><table><thead><tr>' +
@@ -225,8 +254,7 @@
       '<p class="lede">Every protocol in the sealed DefiLlama snapshot, ranked by one effort-adjusted implied value. No funding claims, no launch dates, no name list.</p></div>' +
       '<aside class="method"><div class="method-head"><h2>How the ranking works</h2><span class="tag">Effort-adjusted</span></div>' +
       '<div class="equation"><b>Implied value</b><span>÷</span><b class="eq-amber">Farm effort</b><span>=</span><b>Farm score</b></div>' +
-      '<p>Higher sustained TVL, healthy 7d growth, early-but-proven age, category fit and chain reach raise the implied value. Every pre-token protocol gets the same model; no name list.</p>' +
-      '<div class="legend"><span><i class="dot"></i>Watchlist: passed the house screen</span><span><i class="dot amber"></i>Early: below the floor, found by the model</span></div></aside></section>' +
+      '<p>TVL, 7d growth, age stage, category and chain footprint set the implied value; farm effort divides it into the score. One model for every row, no name list.</p></aside></section>' +
       '<section class="stats" aria-label="Radar summary"><div class="stat cyan"><div class="stat-label">Protocols ranked</div><div class="stat-value">' + DATA.board_size + '</div><div class="stat-note">' + DATA.watchlist_size + ' watchlist + ' + DATA.early_size + ' early</div></div>' +
       '<div class="stat"><div class="stat-label">Watchlist covered</div><div class="stat-value">' + DATA.watchlist_size + '/' + DATA.watchlist_size + '</div><div class="stat-note">every house watchlist slug</div></div>' +
       '<div class="stat amber"><div class="stat-label">Live-token set aside</div><div class="stat-value">' + DATA.live_size + '</div><div class="stat-note">browsable in the live view</div></div>' +
@@ -237,12 +265,14 @@
       '<button class="toggle" type="button" aria-pressed="' + !live + '" data-mode="pre"><i class="dot" aria-hidden="true"></i>Pre-token<span class="count">' + DATA.board_size + '</span></button>' +
       '<button class="toggle" type="button" aria-pressed="' + live + '" data-mode="live"><i class="dot" aria-hidden="true"></i>Live tokens<span class="count">' + DATA.live_size + '</span></button>' +
       (!live ? '<button class="toggle" type="button" aria-pressed="' + state.watchlist + '" data-watch="true"><i class="dot" aria-hidden="true"></i>Watchlist only<span class="count">' + DATA.watchlist_size + '</span></button>' : '') +
+      (!live ? '<button class="ghost" type="button" data-comparing="true" aria-pressed="' + state.comparing + '">Compare</button>' : '') +
       '<button class="ghost" type="button" data-sandbox="true" aria-pressed="' + state.sandbox + '">Sandbox</button>' +
       '<button class="ghost" type="button" data-csv="true">CSV</button>' +
       '<span class="result">' + (live ? '<b>' + liveRows.length + '</b> of ' + DATA.live_size + ' live tokens' : '<b>' + rows.length + '</b> of ' + DATA.board_size + ' ranked') + '</span></section>' +
       (state.sandbox ? sandboxPanel() : '') +
-      '<section class="board"><div class="panel"><div class="panel-head"><div><h2>' + (live ? 'Live tokens (set aside)' : 'Ranked opportunities') + '</h2><p>' + (live ? 'Token-bearing protocols from the same snapshot, outside the pre-token ranking.' : 'Default order is implied value, highest first. Click a row for the full ledger, farm plan and risks.') + '</p></div>' +
-      '<div class="panel-legend">' + (live ? '<span><i class="dot amber"></i>Token markers recorded</span>' : '<span><i class="dot"></i>Watchlist</span><span><i class="dot amber"></i>Early</span>') + '</div></div>' + (live ? liveTable() : preTable) + '</div></section>' +
+      (showCompare ? compareView(cmpA, cmpB) :
+      '<section class="board"><div class="panel"><div class="panel-head"><div><h2>' + (live ? 'Live tokens (set aside)' : (comparing ? 'Pick two protocols' : 'Ranked opportunities')) + '</h2><p>' + (live ? 'Token-bearing protocols from the same snapshot, outside the pre-token ranking.' : (comparing ? (state.compare.length ? state.compare.length + ' of 2 selected — click a row to remove or add.' : 'Click two rows to line their values and farm plans up side by side.') : 'Default order is implied value, highest first. Click a row for the full ledger, farm plan and risks.')) + '</p></div>' +
+      '<div class="panel-legend">' + (live ? '<span><i class="dot amber"></i>Token markers recorded</span>' : '<span><i class="dot"></i>Watchlist</span><span><i class="dot amber"></i>Early</span>') + '</div></div>' + (live ? liveTable() : preTable) + '</div></section>') +
       '<footer class="foot"><span><b>Token Radar</b> · one transparent model over a sealed DefiLlama snapshot; the page makes no network request.</span><span>' + DATA.board_size + ' pre-token protocols · ' + DATA.watchlist_size + ' watchlist · ' + DATA.live_size + ' live-token set aside</span></footer>' +
       '</div>' + detailPanel(selected);
   }
@@ -273,6 +303,22 @@
       row.addEventListener('click', function () { openDetail(row.getAttribute('data-open')); });
       row.addEventListener('keydown', function (event) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail(row.getAttribute('data-open')); } });
     });
+    root.querySelectorAll('[data-pick]').forEach(function (row) {
+      function pick() {
+        var slug = row.getAttribute('data-pick');
+        var at = state.compare.indexOf(slug);
+        if (at !== -1) state.compare.splice(at, 1);
+        else if (state.compare.length < 2) state.compare.push(slug);
+        else { state.compare.shift(); state.compare.push(slug); }
+        render();
+      }
+      row.addEventListener('click', pick);
+      row.addEventListener('keydown', function (event) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(); } });
+    });
+    var comparing = root.querySelector('[data-comparing]');
+    if (comparing) comparing.addEventListener('click', function () { state.comparing = !state.comparing; state.compare = []; state.selected = null; render(); });
+    var compareClose = root.querySelector('[data-compare-close]');
+    if (compareClose) compareClose.addEventListener('click', function () { state.comparing = false; state.compare = []; render(); });
     var watch = root.querySelector('[data-watch]');
     if (watch) watch.addEventListener('click', function () { state.watchlist = !state.watchlist; writeHash(); render(); });
     var sandbox = root.querySelector('[data-sandbox]');
@@ -297,5 +343,10 @@
   }
   readHash();
   render();
-  window.addEventListener('keydown', function (event) { if (event.key === 'Escape' && state.selected) { state.selected = null; writeHash(); render(); } });
+  window.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    if (state.selected) { state.selected = null; writeHash(); render(); }
+    else if (state.comparing) { state.comparing = false; state.compare = []; render(); }
+    else if (state.sandbox) { state.sandbox = false; render(); }
+  });
 }());
