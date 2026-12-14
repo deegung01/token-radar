@@ -193,7 +193,8 @@ export function impliedValue(protocol: SnapshotProtocol, asOf: string, model: Mo
   const ageMultiplierValue = ageMultiplier(age, model.unknown_age_days);
   const categoryMultiplierValue = categoryMultiplier(protocol.category);
   const chainMultiplier = 1 + Math.min(Math.max(protocol.chains.length - 1, 0) * model.chain_bonus_per_chain, model.max_chain_bonus);
-  const watchlistMultiplier = watched ? 1 + model.watchlist_bonus : 1;
+  // The watchlist is the house's coverage floor, not a value signal: it never multiplies the value.
+  const watchlistMultiplier = 1;
   const tvlBase = Math.max(1, protocol.tvl_usd * model.tvl_capture_rate);
   const implied = Math.max(1, Math.round(tvlBase * growthMultiplier * ageMultiplierValue * categoryMultiplierValue * chainMultiplier * watchlistMultiplier));
   const effort = effortFor(protocol, age);
@@ -203,7 +204,7 @@ export function impliedValue(protocol: SnapshotProtocol, asOf: string, model: Mo
     age_multiplier: round(ageMultiplierValue), category_multiplier: round(categoryMultiplierValue), chain_multiplier: round(chainMultiplier),
     watchlist_multiplier: round(watchlistMultiplier), farm_effort: effort,
     funding_signal: 'No funding field in sealed snapshot — no funding credit applied.',
-    formula: 'TVL × capture × growth × age stage × category × chain footprint × watchlist evidence ÷ farm effort',
+    formula: 'TVL × capture × growth × age stage × category × chain footprint ÷ farm effort',
   };
   return { implied, score, breakdown, age };
 }

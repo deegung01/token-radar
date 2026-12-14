@@ -12,7 +12,7 @@ Token Radar reads a sealed DefiLlama snapshot (the included `as_of` 2026-11-14 p
 
 ```
 implied = max(1, round(
-  TVL × 0.12 × growth × age × category × chain × watchlist
+  TVL × 0.12 × growth × age × category × chain
 ))
 opportunity_score = max(1, round((implied / effort) / 100000))
 ```
@@ -22,7 +22,7 @@ opportunity_score = max(1, round((implied / effort) / 100000))
 - `age` from `listed_at` (null ⇒ 365 days): `<30` ⇒ 0.76, `<120` ⇒ 1.20, `<540` ⇒ 1.14, `<1095` ⇒ 1.02, else 0.88.
 - `category`: chain/AI 1.16, derivatives 1.12, DEX/lending/yield 1.08, RWA/stablecoin/payments 1.04, risk curator/allocator 0.96, else 1.
 - `chain = 1 + min((chains − 1) × 0.035, 0.14)`.
-- `watchlist = 1.08` when the slug is on the watchlist, else 1.
+- The watchlist is a coverage floor, not a value factor: being on it never multiplies the value.
 - `effort` starts at 1.7 and adds a category term, `0.14` per extra chain (capped at 4), `+0.25` under 120 days, and `+0.2` under $20M TVL.
 
 `implied_value_usd` is an integer. Rows sort by `implied_value_usd` descending (ties: opportunity score, then slug), and `boardIssue` enforces contiguous ranks and the ordering. Token-bearing protocols — any of `mcap_usd`, `gecko_id`, `symbol` present — are excluded from the board and set aside in the live set instead.
@@ -37,7 +37,7 @@ Each row carries exactly seven concrete steps, and every step ends with an expli
 
 ## Dashboard
 
-`dashboard/` is a static page that makes no network requests; it loads the generated `../data.js`. It provides summary cards, text search, a category filter, a watchlist-only toggle, sortable columns, and a per-protocol detail panel showing the model breakdown and the full farm plan.
+`dashboard/` is a static page that makes no network requests; it loads the generated `../data.js`. It provides summary cards, text search, category and chain filters, a watchlist-only toggle, sortable columns, pre-token and live-token views, a model sandbox, CSV export, and a per-protocol detail panel showing the model breakdown and the full farm plan.
 
 ## Files
 

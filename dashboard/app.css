@@ -609,6 +609,11 @@ td.num {
   color: var(--amber);
   background: rgba(247, 185, 85, .08);
 }
+.pill.live {
+  border: 1px solid rgba(131, 156, 184, .35);
+  color: var(--muted);
+  background: rgba(131, 156, 184, .08);
+}
 td.score-cell { min-width: 168px; }
 .score { display: flex; align-items: center; gap: 10px; }
 .score-num {
@@ -942,6 +947,25 @@ td.score-cell { min-width: 168px; }
   font-size: 11px;
   line-height: 1.55;
 }
+
+/* ----------------------------------------------------------------- sandbox */
+.sandbox { margin-bottom: var(--s4); }
+.sandbox-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.sandbox-controls label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font: 11px var(--mono);
+}
+.sandbox-controls b { min-width: 44px; color: var(--cyan); font-weight: 700; }
+.sandbox-controls input[type="range"] { width: 140px; accent-color: var(--cyan); }
 
 /* -------------------------------------------------------------- responsive */
 @media (max-width: 1080px) {
