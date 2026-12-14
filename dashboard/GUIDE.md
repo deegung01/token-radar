@@ -46,6 +46,8 @@ watchlist.
 
 ## 5. The page
 
-One palette (navy ground, cyan for watchlist, amber for early discoveries), spacing tokens `--s1` to
-`--s7`, tabular figures and a single type scale, all in `app.css`. No framework, no external font, no
-image dependency: the page renders from `index.html`, `app.css`, `app.js` and the generated `data.js`.
+A paper-and-ink palette: warm off-white ground, near-black text, one deep-teal accent for the active
+view and watchlist, amber reserved for early discoveries, hairline rules instead of shadows. Georgia
+sets the display line, the system sans sets UI copy, and a mono face carries every figure. One spacing
+scale, tabular numerals, no framework, no external font, no image dependency: the page renders from
+`index.html`, `app.css`, `app.js` and the generated `data.js`.

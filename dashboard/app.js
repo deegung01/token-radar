@@ -219,10 +219,10 @@
       '<tr><td colspan="6"><div class="empty"><strong>No protocol matches this view.</strong><p>Clear the filters to return to the full board.</p><button type="button" data-clear="true">Clear filters</button></div></td></tr>';
     var preTable = '<div class="table-wrap"><table><thead><tr>' +
       '<th><span class="sort-btn">Rank</span></th><th>' + sortLabel('name', 'Protocol') + '</th><th class="ta-r">' + sortLabel('implied_value_usd', 'Implied value') + '</th><th class="ta-r">' + sortLabel('tvl_usd', 'TVL') + '</th><th class="ta-r">' + sortLabel('change_7d', '7d TVL') + '</th><th class="ta-r">' + sortLabel('opportunity_score', 'Farm score') + '</th></tr></thead><tbody>' + content + '</tbody></table></div>';
-    return '<header class="topbar"><div class="topbar-inner"><div class="brand"><span class="mark" aria-hidden="true"></span><span><span class="brand-name">Token Radar</span><span class="brand-sub">pre-token research terminal</span></span></div>' +
+    return '<header class="topbar"><div class="topbar-inner"><div class="brand"><span class="mark" aria-hidden="true"></span><span><span class="brand-name">Token Radar</span><span class="brand-sub">pre-token research desk</span></span></div>' +
       '<div class="snapshot"><span class="chip-live"><i class="pulse" aria-hidden="true"></i>Local snapshot</span><span class="sep" aria-hidden="true"></span><span><b>' + esc(DATA.as_of) + '</b></span><span>·</span><span>' + esc(DATA.model_version) + '</span></div></div></header>' +
-      '<div class="app"><section class="hero"><div><p class="eyebrow">Airdrop effort intelligence</p><h1>Find the <span class="accent">next protocol</span>, not the next narrative.</h1>' +
-      '<p class="lede">A transparent pre-token ranking that sizes an implied value from the snapshot\'s own traction figures, then divides it by the practical effort to farm.</p></div>' +
+      '<div class="app"><section class="hero"><div><p class="eyebrow">Pre-token protocol research</p><h1>Which protocol is <span class="accent">worth farming next</span>.</h1>' +
+      '<p class="lede">Every protocol in the sealed DefiLlama snapshot, ranked by one effort-adjusted implied value. No funding claims, no launch dates, no name list.</p></div>' +
       '<aside class="method"><div class="method-head"><h2>How the ranking works</h2><span class="tag">Effort-adjusted</span></div>' +
       '<div class="equation"><b>Implied value</b><span>÷</span><b class="eq-amber">Farm effort</b><span>=</span><b>Farm score</b></div>' +
       '<p>Higher sustained TVL, healthy 7d growth, early-but-proven age, category fit and chain reach raise the implied value. Every pre-token protocol gets the same model; no name list.</p>' +
@@ -241,7 +241,7 @@
       '<button class="ghost" type="button" data-csv="true">CSV</button>' +
       '<span class="result">' + (live ? '<b>' + liveRows.length + '</b> of ' + DATA.live_size + ' live tokens' : '<b>' + rows.length + '</b> of ' + DATA.board_size + ' ranked') + '</span></section>' +
       (state.sandbox ? sandboxPanel() : '') +
-      '<section class="board"><div class="panel"><div class="panel-head"><div><h2>' + (live ? 'Live-token set (set aside)' : 'Ranked opportunities') + '</h2><p>' + (live ? 'Token-bearing protocols from the same snapshot, outside the pre-token ranking.' : 'Default order is implied value, highest first. Click a row for the full ledger, farm plan and risks.') + '</p></div>' +
+      '<section class="board"><div class="panel"><div class="panel-head"><div><h2>' + (live ? 'Live tokens (set aside)' : 'Ranked opportunities') + '</h2><p>' + (live ? 'Token-bearing protocols from the same snapshot, outside the pre-token ranking.' : 'Default order is implied value, highest first. Click a row for the full ledger, farm plan and risks.') + '</p></div>' +
       '<div class="panel-legend">' + (live ? '<span><i class="dot amber"></i>Token markers recorded</span>' : '<span><i class="dot"></i>Watchlist</span><span><i class="dot amber"></i>Early</span>') + '</div></div>' + (live ? liveTable() : preTable) + '</div></section>' +
       '<footer class="foot"><span><b>Token Radar</b> · one transparent model over a sealed DefiLlama snapshot; the page makes no network request.</span><span>' + DATA.board_size + ' pre-token protocols · ' + DATA.watchlist_size + ' watchlist · ' + DATA.live_size + ' live-token set aside</span></footer>' +
       '</div>' + detailPanel(selected);
