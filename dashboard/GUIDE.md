@@ -40,14 +40,15 @@ is concrete rather than a slogan.
 
 `sortRows` is the header sort (default is implied value, descending); `applyFilters` handles the search
 box, category select, chain select and watchlist toggle; `liveTable` browses the 30 set-aside
-token-bearing protocols; `detailPanel` opens the per-protocol view; `compareView` lines two picked
-protocols up side by side; `exportCsv` downloads the current view. The screenshots are the board, the
-detail view for rank #1 with its farm plan, the board filtered to the watchlist, and the model sandbox.
+token-bearing protocols; `detailPanel` opens the per-protocol view; `exportCsv` downloads the current
+view. `auditPanel` reports a live audit of the shipped model: all 758 snapshot protocols accounted for
+(196 ranked + 30 live + 532 set aside), the top-10 overlap when one model term is neutralized, and a
+deterministic 200-draw bootstrap of rank #1 under ±10% multipliers. `verdictOf` labels each row Farm,
+Watch or Thin from its farm score. The screenshots are the board, the detail view for rank #1, the
+watchlist-filtered board and the model sandbox.
 
 ## 5. The page
 
-A paper-and-ink palette: warm off-white ground, near-black text, one deep-teal accent for the active
-view and watchlist, amber reserved for early discoveries, hairline rules instead of shadows. Georgia
-sets the display line, the system sans sets UI copy, and a mono face carries every figure. One spacing
-scale, tabular numerals, no framework, no external font, no image dependency: the page renders from
-`index.html`, `app.css`, `app.js` and the generated `data.js`.
+One palette (navy ground, cyan for watchlist, amber for early discoveries), spacing tokens `--s1` to
+`--s7`, tabular figures and a single type scale, all in `app.css`. No framework, no external font, no
+image dependency: the page renders from `index.html`, `app.css`, `app.js` and the generated `data.js`.

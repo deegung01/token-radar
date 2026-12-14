@@ -109,6 +109,8 @@ export interface RadarData {
   board_size: number;
   early_size: number;
   live_size: number;
+  protocols_total: number;
+  set_aside_size: number;
   funding_note: string;
   rows: RadarRow[];
   live: LiveRow[];
@@ -300,7 +302,7 @@ export function liveRows(snapshot: Snapshot): LiveRow[] {
 export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): { board: BoardRow[]; radar: RadarData } {
   const board = buildBoard(snapshot, model);
   const live = liveRows(snapshot);
-  return { board, radar: { as_of: snapshot.as_of, source: snapshot.source, floor_usd: snapshot.floor_usd, model, model_version: MODEL_VERSION, watchlist_size: snapshot.watchlist.length, board_size: board.length, early_size: board.filter((r) => !r.watchlist).length, live_size: live.length, funding_note: 'The sealed snapshot has no funding field. Token Radar assigns no invented funding score or funding claim.', rows: board, live } };
+  return { board, radar: { as_of: snapshot.as_of, source: snapshot.source, floor_usd: snapshot.floor_usd, model, model_version: MODEL_VERSION, watchlist_size: snapshot.watchlist.length, board_size: board.length, early_size: board.filter((r) => !r.watchlist).length, live_size: live.length, protocols_total: snapshot.protocols.length, set_aside_size: snapshot.protocols.length - board.length - live.length, funding_note: 'The sealed snapshot has no funding field. Token Radar assigns no invented funding score or funding claim.', rows: board, live } };
 }
 
 export function parseSnapshot(text: string): Snapshot {
